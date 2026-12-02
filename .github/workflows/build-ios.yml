@@ -73,7 +73,7 @@ jobs:
   build-rustdesk-ios:
     if: true
     name: build rustdesk ios ipa
-    runs-on: macos-latest
+    runs-on: macos-15
     needs: [generate-bridge]
     steps:
       - name: Export GitHub Actions cache environment variables
