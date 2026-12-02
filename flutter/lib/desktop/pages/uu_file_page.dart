@@ -5,12 +5,13 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:path_provider/path_provider.dart';
 
-/// UU 椋庢牸鏂囦欢浼犺緭椤碉紙鐙珛瀹炵幇锛岃蛋鑷缓 HTTP 鏈嶅姟锛屼笉渚濊禆 RustDesk 浼犺緭鍐呮牳锛?class UuFilePage extends StatefulWidget {
+/// UU 风格文件传输页（独立实现，走自建 HTTP 服务，不依赖 RustDesk 传输内核）
+class UuFilePage extends StatefulWidget {
   const UuFilePage({
     super.key,
     this.baseUrl = 'https://windows.tailcddd89.ts.net:8092',
     this.pin = '338599',
-    this.defaultPath = r'D:\Data\閬犵▼鏂囦欢',
+    this.defaultPath = r'D:\Data\遠程文件',
   });
 
   final String baseUrl;
@@ -57,7 +58,7 @@ class _UuFilePageState extends State<UuFilePage> {
       }
       await resp.drain<void>();
     } catch (e) {
-      if (mounted) setState(() => _err = '璁よ瘉澶辫触: $e');
+      if (mounted) setState(() => _err = '认证失败: $e');
     }
   }
 
@@ -83,7 +84,7 @@ class _UuFilePageState extends State<UuFilePage> {
         });
       }
     } catch (e) {
-      if (mounted) setState(() => _err = '鍒楃洰褰曞け璐? $e');
+      if (mounted) setState(() => _err = '列目录失败: $e');
     }
   }
 
@@ -136,7 +137,7 @@ class _UuFilePageState extends State<UuFilePage> {
       if (mounted) {
         setState(() {
           _progress.remove(item);
-          _err = '涓婁紶澶辫触: $e';
+          _err = '上传失败: $e';
         });
       }
     }
@@ -161,12 +162,12 @@ class _UuFilePageState extends State<UuFilePage> {
       }
       if (mounted) {
         ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text('宸蹭繚瀛樺埌: ${out.path}')));
+            .showSnackBar(SnackBar(content: Text('已保存到: ${out.path}')));
       }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text('涓嬭浇澶辫触: $e')));
+            .showSnackBar(SnackBar(content: Text('下载失败: $e')));
       }
     }
   }
@@ -211,13 +212,13 @@ class _UuFilePageState extends State<UuFilePage> {
                 style: const TextStyle(fontWeight: FontWeight.bold)),
             const Spacer(),
             if (clear != null)
-              TextButton(onPressed: clear, child: const Text('娓呯┖璁板綍')),
+              TextButton(onPressed: clear, child: const Text('清空记录')),
           ]),
         ),
         if (items.isEmpty)
           const Padding(
               padding: EdgeInsets.only(bottom: 14),
-              child: Text('鏆傛棤', style: TextStyle(color: Colors.grey)))
+              child: Text('暂无', style: TextStyle(color: Colors.grey)))
         else
           ...items.map((it) => ListTile(
                 dense: true,
@@ -234,7 +235,7 @@ class _UuFilePageState extends State<UuFilePage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFFF2F3F5),
-      appBar: AppBar(title: const Text('鏂囦欢浼犺緭'), elevation: 0),
+      appBar: AppBar(title: const Text('文件传输'), elevation: 0),
       body: ListView(children: [
         Container(
           color: Colors.white,
@@ -244,14 +245,14 @@ class _UuFilePageState extends State<UuFilePage> {
               child: TextField(
                 controller: _pathCtrl,
                 decoration: const InputDecoration(
-                  labelText: '鐩爣璺緞',
+                  labelText: '目标路径',
                   isDense: true,
                   border: OutlineInputBorder(),
                 ),
               ),
             ),
             const SizedBox(width: 8),
-            ElevatedButton(onPressed: _list, child: const Text('鏌ョ湅')),
+            ElevatedButton(onPressed: _list, child: const Text('查看')),
           ]),
         ),
         Container(
@@ -261,10 +262,10 @@ class _UuFilePageState extends State<UuFilePage> {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
-              _action('馃摲', '鍙戦€佺収鐗?& 瑙嗛', const Color(0xFFFF7A59),
+              _action('📷', '发送照片 & 视频', const Color(0xFFFF7A59),
                   () => _pick(true)),
-              _action('馃搧', '鍙戦€佹枃浠?, const Color(0xFF3AA0FF), () => _pick(false)),
-              _action('猬囷笍', '浠庣數鑴戜笅杞絓n鏂囦欢鍒版墜鏈?, const Color(0xFF5B6BFF),
+              _action('📁', '发送文件', const Color(0xFF3AA0FF), () => _pick(false)),
+              _action('⬇️', '从电脑下载\n文件到手机', const Color(0xFF5B6BFF),
                   () => _showRemoteList()),
             ],
           ),
@@ -272,11 +273,11 @@ class _UuFilePageState extends State<UuFilePage> {
         if (_err != null)
           Padding(
             padding: const EdgeInsets.all(10),
-            child: Text('閿欒: $_err', style: const TextStyle(color: Colors.red)),
+            child: Text('错误: $_err', style: const TextStyle(color: Colors.red)),
           ),
-        _section('浼犺緭涓?, _progress),
-        _section('宸叉帴鏀?, _recv, clear: () => setState(_recv.clear)),
-        _section('宸插彂閫?, _sent, clear: () => setState(_sent.clear)),
+        _section('传输中', _progress),
+        _section('已接收', _recv, clear: () => setState(_recv.clear)),
+        _section('已发送', _sent, clear: () => setState(_sent.clear)),
         Container(
           color: Colors.white,
           margin: const EdgeInsets.only(top: 10),
@@ -284,7 +285,7 @@ class _UuFilePageState extends State<UuFilePage> {
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             const Padding(
                 padding: EdgeInsets.symmetric(vertical: 8),
-                child: Text('鐢佃剳涓婄殑鏂囦欢锛堢偣鍑讳笅杞斤級',
+                child: Text('电脑上的文件（点击下载）',
                     style: TextStyle(fontWeight: FontWeight.bold))),
             ..._dirs.map((d) => ListTile(
                   dense: true,
@@ -306,7 +307,7 @@ class _UuFilePageState extends State<UuFilePage> {
             if (_dirs.isEmpty && _files.isEmpty)
               const Padding(
                   padding: EdgeInsets.only(bottom: 12),
-                  child: Text('绌虹洰褰?, style: TextStyle(color: Colors.grey))),
+                  child: Text('空目录', style: TextStyle(color: Colors.grey))),
           ]),
         ),
         const SizedBox(height: 24),
@@ -316,7 +317,7 @@ class _UuFilePageState extends State<UuFilePage> {
 
   void _showRemoteList() {
     ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('涓嬫柟銆岀數鑴戜笂鐨勬枃浠躲€嶄腑鐐瑰嚮鏂囦欢鍗冲彲涓嬭浇')));
+        const SnackBar(content: Text('下方「电脑上的文件」中点击文件即可下载')));
     _list();
   }
 }
