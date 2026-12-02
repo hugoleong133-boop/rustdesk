@@ -97,7 +97,10 @@ class _UuFilePageState extends State<UuFilePage> {
     final res = await FilePicker.platform.pickFiles(
       allowMultiple: true,
       withData: true,
-      type: media ? FileType.media : FileType.any,
+      type: media ? FileType.custom : FileType.any,
+      allowedExtensions: media
+          ? const ['jpg','jpeg','png','gif','heic','heif','webp','bmp','mp4','mov','m4v','avi','mkv','3gp']
+          : null,
     );
     if (res == null) return;
     for (final f in res.files) {
