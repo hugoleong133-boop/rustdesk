@@ -72,7 +72,7 @@ class _UuFilePageState extends State<UuFilePage> {
     try {
       final p = _pathCtrl.text.trim();
       final uri = Uri.parse(
-          '${widget.baseUrl}/fs/list?path=${Uri.encodeComponent(p)}');
+          '${widget.baseUrl}/fs/list?path=${Uri.encodeComponent(p)}&k=${widget.pin}');
       final req = await _client.getUrl(uri);
       req.headers.add('cookie', _cookie ?? '');
       final resp = await req.close();
@@ -132,7 +132,7 @@ class _UuFilePageState extends State<UuFilePage> {
     final item = _Item(name, bytes.length);
     setState(() => _progress.add(item));
     try {
-      final uri = Uri.parse('${widget.baseUrl}/put?path=${Uri.encodeComponent(p)}&name=${Uri.encodeComponent(name)}');
+      final uri = Uri.parse('${widget.baseUrl}/put?path=${Uri.encodeComponent(p)}&name=${Uri.encodeComponent(name)}&k=${widget.pin}');
       final req = await _client.postUrl(uri);
       req.headers.add('cookie', _cookie ?? '');
       req.headers.contentType = ContentType.binary;
@@ -167,7 +167,7 @@ class _UuFilePageState extends State<UuFilePage> {
       final p = _pathCtrl.text.trim();
       final full = _join(p, name);
       final uri = Uri.parse(
-          '${widget.baseUrl}/get?path=${Uri.encodeComponent(full)}');
+          '${widget.baseUrl}/get?path=${Uri.encodeComponent(full)}&k=${widget.pin}');
       final req = await _client.getUrl(uri);
       req.headers.add('cookie', _cookie ?? '');
       final resp = await req.close();
