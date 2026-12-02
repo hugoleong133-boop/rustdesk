@@ -3,13 +3,14 @@ import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 
 /// UU 风格文件传输页（独立实现，走自建 HTTP 服务，不依赖 RustDesk 传输内核）
 class UuFilePage extends StatefulWidget {
   const UuFilePage({
     super.key,
-    this.baseUrl = 'https://windows.tailcddd89.ts.net:8092',
+    this.baseUrl = 'https://windows.tailcddd89.ts.net:8443',
     this.pin = '338599',
     this.defaultPath = r'D:\Data\遠程文件',
   });
@@ -24,6 +25,7 @@ class UuFilePage extends StatefulWidget {
 
 class _UuFilePageState extends State<UuFilePage> {
   final HttpClient _client = HttpClient()
+    ..connectionTimeout = const Duration(seconds: 12)
     ..badCertificateCallback = ((cert, host, port) => true);
   String? _cookie;
   late final TextEditingController _pathCtrl =
@@ -91,6 +93,20 @@ class _UuFilePageState extends State<UuFilePage> {
   String _join(String dir, String name) {
     final d = dir.endsWith('\\') || dir.endsWith('/') ? dir : '$dir\\';
     return '$d$name';
+  }
+
+  Future<void> _pickMedia() async {
+    try {
+      final imgs = await ImagePicker().pickMultipleMedia();
+      if (imgs.isEmpty) return;
+      for (final x in imgs) {
+        final bytes = await x.readAsBytes();
+        final name = x.name.isNotEmpty ? x.name : 'photo_${DateTime.now().millisecondsSinceEpoch}.jpg';
+        await _put(name, bytes);
+      }
+      return;
+    } catch (_) {}
+    await _pick(true);
   }
 
   Future<void> _pick(bool media) async {
@@ -266,7 +282,7 @@ class _UuFilePageState extends State<UuFilePage> {
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
               _action('📷', '发送照片 & 视频', const Color(0xFFFF7A59),
-                  () => _pick(true)),
+                  () => _pickMedia()),
               _action('📁', '发送文件', const Color(0xFF3AA0FF), () => _pick(false)),
               _action('⬇️', '从电脑下载\n文件到手机', const Color(0xFF5B6BFF),
                   () => _showRemoteList()),
