@@ -118,7 +118,7 @@ jobs:
         uses: lukka/run-vcpkg@b1a0dd252f06b9e25b3c022a9a03bd7a427fb6a2 # v11
         with:
           vcpkgGitCommitId: ${{ env.VCPKG_COMMIT_ID }}
-          doNotCache: true
+          doNotCache: false
 
       - name: Install vcpkg dependencies
         run: |
@@ -170,22 +170,33 @@ jobs:
         shell: bash
         run: |
           pushd flutter
-          # flutter build ipa --release --obfuscate --split-debug-info=./split-debug-info --no-codesign
-          # for easy debugging
-          flutter build ipa --release --no-codesign
+          flutter build ios --release --no-codesign
+          popd
+      - name: Package unsigned IPA
+        shell: bash
+        run: |
+          set -e
+          APP="flutter/build/ios/iphoneos/Runner.app"
+          ls -la flutter/build/ios/iphoneos/ || true
+          rm -rf /tmp/Payload && mkdir -p /tmp/Payload
+          cp -R "$APP" /tmp/Payload/
+          pushd /tmp
+          zip -qry "$GITHUB_WORKSPACE/flutter/build/ios/rustdesk-ios-unsigned.ipa" Payload
+          popd
+          ls -la flutter/build/ios/*.ipa
 
       - name: Upload IPA artifact
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
           name: rustdesk-ios-unsigned
-          path: flutter/build/ios/ipa/*.ipa
+          path: flutter/build/ios/*.ipa
           if-no-files-found: warn
       # - name: Upload Artifacts
       #   # if: env.ANDROID_SIGNING_KEY != null && env.UPLOAD_ARTIFACT == 'true'
       #   uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
       #   with:
       #     name: rustdesk-${{ env.VERSION }}-${{ matrix.job.arch }}.apk
-      #     path: flutter/build/ios/ipa/*.ipa
+      #     path: flutter/build/ios/*.ipa
 
       # - name: Publish ipa package
       #   # if: env.ANDROID_SIGNING_KEY != null && env.UPLOAD_ARTIFACT == 'true'
