@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'package:flutter_hbb/desktop/pages/uu_file_page.dart';
 import 'dart:io';
 import 'dart:math';
 
@@ -27,6 +26,7 @@ import '../../common.dart';
 import '../../models/model.dart';
 import '../../models/platform_model.dart';
 import '../widgets/popup_menu.dart';
+import 'package:flutter_hbb/desktop/pages/uu_file_page.dart';
 
 /// status of location bar
 enum LocationStatus {
