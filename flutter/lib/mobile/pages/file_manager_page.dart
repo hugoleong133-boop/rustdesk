@@ -11,6 +11,7 @@ import '../../common.dart';
 import '../../common/widgets/dialog.dart';
 import '../../consts.dart';
 import '../../utils/android_documents.dart';
+import 'package:flutter_hbb/desktop/pages/uu_file_page.dart';
 
 class FileManagerPage extends StatefulWidget {
   FileManagerPage(
@@ -302,7 +303,12 @@ class _FileManagerPageState extends State<FileManagerPage> {
   }
 
   @override
-  Widget build(BuildContext context) => WillPopScope(
+  Widget build(BuildContext context) {
+    return const UuFilePage();
+  }
+
+  // ignore: unused_element
+  Widget _legacyBuild(BuildContext context) => WillPopScope(
       onWillPop: () async {
         if (selectMode.value != SelectMode.none) {
           selectMode.value = SelectMode.none;
