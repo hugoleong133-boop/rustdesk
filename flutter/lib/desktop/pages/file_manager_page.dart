@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:flutter_hbb/desktop/pages/uu_file_page.dart';
 import 'dart:io';
 import 'dart:math';
 
@@ -163,6 +164,9 @@ class _FileManagerPageState extends State<FileManagerPage>
   @override
   Widget build(BuildContext context) {
     super.build(context);
+    if (isMobile) {
+      return const UuFilePage();
+    }
     return Overlay(key: _overlayKeyState.key, initialEntries: [
       OverlayEntry(builder: (_) {
         return willPopScope(Scaffold(
